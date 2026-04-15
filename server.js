@@ -31,6 +31,11 @@ const pool = new Pool({
     });
 
 
+    app.get("/", (req, res) => {
+        res.send("Your Inbox API is running 🚀");
+    });
+
+
   app.post("/register", async (req, res) => {
     const { first_name, email, password } = req.body;
 
@@ -79,6 +84,8 @@ app.post("/login", async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
+
 
 
 app.listen(PORT, () => {

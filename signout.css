@@ -1,0 +1,25 @@
+#welcome {
+    width: 300px;
+    padding: 50px;
+    text-align: center;
+    margin: 100px auto 0;
+    background-color: #E8E8E8;
+    border: 2px solid black;
+}
+
+#home-btn {
+    background-color: #FF814A;
+    color: white;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    font-family: "Lexend", sans-serif;
+}
+
+#home-btn:hover {
+    background-color: #FFA669;
+}

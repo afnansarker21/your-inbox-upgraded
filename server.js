@@ -32,7 +32,7 @@ const pool = new Pool({
 
 
     app.get("/", (req, res) => {
-        res.send("Your Inbox API is running 🚀");
+        res.send("Site launched");
     });
 
 

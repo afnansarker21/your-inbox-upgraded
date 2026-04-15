@@ -1,5 +1,5 @@
 const express = require("express");
-const sqlite3 = require("sqlite3").verbose();
+const { Pool } = require('pg');
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 
@@ -9,58 +9,75 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-const db = new sqlite3.Database("./database.db", (err) => {
-    if (err) {
-        console.error(err.message);
-    } else {
-        console.log("Connected to SQLite database");
+
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+      rejectUnauthorized: false
+    }
+  });
+
+  pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        first_name TEXT,
+        email TEXT UNIQUE,
+        password TEXT
+    );
+    `).then(() => {
+        console.log("Users table ready");
+    }).catch(err => {
+        console.error(err);
+    });
+
+
+  app.post("/register", async (req, res) => {
+    const { first_name, email, password } = req.body;
+
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        await pool.query(
+            "INSERT INTO users (first_name, email, password) VALUES ($1, $2, $3)",
+            [first_name, email, hashedPassword]
+        );
+
+        res.json({ message: "User registered successfully!" });
+
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 });
 
-db.run(`
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    first_name TEXT,
-    email TEXT,
-    password TEXT
-)
-`);
-
-app.post("/register", async (req, res) => {
-    const { first_name, email, password } = req.body;
-    console.log(req.body);
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const sql = `INSERT INTO users (first_name, email, password) VALUES (?, ?, ?)`;
-
-    db.run(sql, [first_name, email, hashedPassword], function(err) {
-        if (err) {
-            return res.status(500).json({ error: err.message });
-        }
-
-        res.json({ message: "User registered successfully!" });
-    });
-});
-
-app.post("/login", (req, res) => {
+app.post("/login", async (req, res) => {
     const { email, password } = req.body;
 
-    const sql = 'SELECT * FROM users WHERE email = ?';
-    db.get(sql, [email], async (err, row) => {
-        if (row) {
-            const match = await bcrypt.compare(password, row.password);
-        
+    try {
+        const result = await pool.query(
+            "SELECT * FROM users WHERE email = $1",
+            [email]
+        );
+
+        const user = result.rows[0];
+
+        if (user) {
+            const match = await bcrypt.compare(password, user.password);
+
             if (match) {
-                res.json({ message: "Login successful!", firstName: row.first_name });
+                res.json({ 
+                    message: "Login successful!", 
+                    firstName: user.first_name 
+                });
             } else {
                 res.status(401).json({ error: "Invalid password" });
             }
         } else {
             res.status(401).json({ error: "User not found" });
         }
-    });
 
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 

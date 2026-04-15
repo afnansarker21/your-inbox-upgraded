@@ -27,7 +27,7 @@ form.addEventListener("submit",function(event) {
 
     errorMessage.textContent = "";
     
-    fetch("http://localhost:3000/register", {
+    fetch("https://your-inbox-1.onrender.com/register", {
         method: "POST",
         headers: {
             "Content-Type" : "application/json"

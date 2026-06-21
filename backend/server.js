@@ -57,6 +57,8 @@ const pool = new Pool({
 app.post("/login", async (req, res) => {
     const { email, password } = req.body;
 
+    console.log("DEBUG - CURRENT DATABASE URL IS:", process.env.DATABASE_URL);
+    
     try {
         const result = await pool.query(
             "SELECT * FROM users WHERE email = $1",

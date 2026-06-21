@@ -1,11 +1,10 @@
 {
   "name": "your-inbox",
   "version": "1.0.0",
-  "description": "Will be made soon! Using: Visual Studio Code, HTML, CSS, JavaScript, (other backend stuff to be used!).",
-  "main": "server.js",
+  "description": "Using: Visual Studio Code, HTML, CSS, JavaScript, Vercel, Supabase",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node server.js",
-    "postinstall": "npm rebuild sqlite3"
+    "start": "node backend/server.js"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +14,6 @@
     "body-parser": "^2.2.2",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "pg": "^8.22.0",
-    "sqlite3": "^6.0.1"
+    "pg": "^8.22.0"
   }
 }

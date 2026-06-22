@@ -1,99 +1,92 @@
 const express = require("express");
-const { Pool } = require('pg');
+const sqlite3 = require("sqlite3").verbose();
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 
 app.use(cors());
 app.use(express.json());
 
+// SQLite DB
+const db = new sqlite3.Database("./database.db");
 
-const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: {
-      rejectUnauthorized: false
-    }
-  });
-
-  pool.query(`
+// Create table
+db.serialize(() => {
+  db.run(`
     CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        first_name TEXT,
-        email TEXT UNIQUE,
-        password TEXT
-    );
-    `).then(() => {
-        console.log("Users table ready");
-    }).catch(err => {
-        console.error(err);
-    });
-
-
-    app.get("/", (req, res) => {
-        res.send("Site launched");
-    });
-
-
-  app.post("/register", async (req, res) => {
-    const { first_name, email, password } = req.body;
-
-    try {
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        await pool.query(
-            "INSERT INTO users (first_name, email, password) VALUES ($1, $2, $3)",
-            [first_name, email, hashedPassword]
-        );
-
-        res.json({ message: "User registered successfully!" });
-
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      first_name TEXT,
+      email TEXT UNIQUE,
+      password TEXT
+    )
+  `);
 });
 
-app.post("/login", async (req, res) => {
-    const { email, password } = req.body;
+// Home route
+app.get("/", (req, res) => {
+  res.send("Site launched");
+});
 
-    console.log("DEBUG - CURRENT DATABASE URL IS:", process.env.DATABASE_URL);
-    
-    try {
-        const result = await pool.query(
-            "SELECT * FROM users WHERE email = $1",
-            [email]
-        );
+// REGISTER
+app.post("/register", (req, res) => {
+  const { first_name, email, password } = req.body;
 
-        const user = result.rows[0];
+  console.log("REGISTER BODY:", req.body); // 👈 DEBUG
 
-        if (user) {
-            const match = await bcrypt.compare(password, user.password);
+  if (!first_name || !email || !password) {
+    return res.status(400).json({ message: "All fields required" });
+  }
 
-            if (match) {
-                res.json({ 
-                    message: "Login successful!", 
-                    firstName: user.first_name 
-                });
-            } else {
-                res.status(401).json({ error: "Invalid password" });
-            }
-        } else {
-            res.status(401).json({ error: "User not found" });
+  const hashedPassword = bcrypt.hashSync(password, 10);
+
+  db.run(
+    "INSERT INTO users (first_name, email, password) VALUES (?, ?, ?)",
+    [first_name, email, hashedPassword],
+    function (err) {
+      if (err) {
+        console.error("DB ERROR:", err); // 👈 THIS WILL SHOW THE REAL ISSUE
+
+        if (err.message.includes("UNIQUE")) {
+          return res.status(400).json({ message: "Email already exists" });
         }
 
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+        return res.status(500).json({ message: "Registration failed" });
+      }
+
+      res.json({ message: "User registered!" });
     }
+  );
 });
 
-
-
+// LOGIN
+app.post("/login", (req, res) => {
+    const { email, password } = req.body;
+  
+    db.get(
+      "SELECT * FROM users WHERE email = ?",
+      [email],
+      (err, user) => {
+        if (err) {
+          return res.status(500).json({ error: err.message });
+        }
+  
+        if (!user) {
+          return res.status(401).json({ message: "Invalid login" });
+        }
+  
+        const isValid = bcrypt.compareSync(password, user.password);
+  
+        if (!isValid) {
+          return res.status(401).json({ message: "Invalid login" });
+        }
+  
+        res.json({ message: "Login successful", user });
+      }
+    );
+  });
 
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on http://localhost:${PORT}`);
 });
-
-module.exports = app;
-
-//hi 

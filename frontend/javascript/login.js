@@ -1,36 +1,37 @@
 const form = document.getElementById("login-form");
 
 form.addEventListener("submit", async function(event) {
-        event.preventDefault();
+    event.preventDefault();
 
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
-        const errorMessage = document.getElementById("error-message");
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const errorMessage = document.getElementById("error-message");
 
-        try {
-            const response = await fetch("https://your-inbox-1.onrender.com/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password })
-            });
+    try {
+        const response = await fetch("http://localhost:3000/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
 
-            const data = await response.json();
+        const data = await response.json();
 
-            if (response.ok) {
-                // Save user name in localStorage
-                localStorage.setItem("firstName", data.firstName);
-            
-                // Redirect to inbox (no URL params anymore)
-                window.location.href = "inbox.html";
-            }
-            
-            else {
-                errorMessage.textContent = data.error;
-            }
+        console.log("LOGIN RESPONSE:", data); // IMPORTANT DEBUG
 
-        } catch (error) {
-            console.error("Error", error);
-            errorMessage.textContent = "Something went wrong... try again";
+        if (response.ok) {
+            const name =
+                data.user.first_name ||
+                data.user.email.split("@")[0];
+
+            localStorage.setItem("firstName", name);
+
+            window.location.href = "inbox.html";
+        } else {
+            errorMessage.textContent = data.message;
         }
 
+    } catch (error) {
+        console.error("Error", error);
+        errorMessage.textContent = "Something went wrong... try again";
+    }
 });

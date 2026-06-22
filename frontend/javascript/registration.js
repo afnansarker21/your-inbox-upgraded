@@ -1,6 +1,6 @@
-const form = document.getElementById("rego-form")
+const form = document.getElementById("rego-form");
 
-form.addEventListener("submit",function(event) {
+form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const firstName = document.getElementById("firstName").value;
@@ -9,46 +9,46 @@ form.addEventListener("submit",function(event) {
     const confirm_password = document.getElementById("confirm_password").value;
     const errorMessage = document.getElementById("error-message");
 
-    // validating email
+    // email validation
     const validDomains = ["@gmail.com", "@hotmail.com", "@yahoo.com"];
     const isValidEmail = validDomains.some(domain => email.endsWith(domain));
 
     if (!isValidEmail) {
-        errorMessage.textContent = "You cannot sign up without a gmail, hotmail or yahoo account. Try again.";
+        errorMessage.textContent = "Use Gmail, Hotmail, or Yahoo only.";
         return;
     }
 
-    
     if (password !== confirm_password) {
         errorMessage.textContent = "Passwords do not match";
         return;
-
     }
 
     errorMessage.textContent = "";
-    
-    fetch("https://your-inbox-1.onrender.com/register", {
-        method: "POST",
-        headers: {
-            "Content-Type" : "application/json"
-        },
-        body: JSON.stringify( {
-            first_name: document.getElementById("firstName").value,
-            email: email,
-            password: password
 
-        })
-    })
-    .then(res => res.json())
-    .then(data => {
-        alert("account created");
-        window.location.href = "login.html"
-})
+    try {
+        const response = await fetch("http://localhost:3000/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                first_name: firstName,
+                email,
+                password
+            })
+        });
 
-    .catch(err=> {
+        const data = await response.json();
+
+        if (response.ok) {
+            alert("Account created!");
+            window.location.href = "login.html";
+        } else {
+            errorMessage.textContent = data.error || data.message;
+        }
+
+    } catch (err) {
         console.error(err);
         errorMessage.textContent = "Something went wrong, try again";
-    })
-
-
+    }
 });

@@ -25,12 +25,19 @@
                 <h1 id="welcome"></h1>
                 <a href="signout.html"><button id="signout-btn">Sign Out</button></a>
             </div>
-            <p>You have (<span id="email-count">0</span>) inboxes to clear</p>
+            <p>You have (<span id="email-count">0</span>) inboxes to <u>clear</u>, <b>please refresh after you receive your status.</b></p>
                 <div class="controls">
                     <button id="refresh-btn">Refresh</button>
-                    <label class="clear-all"> 
-                        <input type="checkbox" id="clear-all-checkbox">Clear all
+
+                    <h2 id="game-status"></h2>
+                    <p id="warning"></p>
+                    <span id="email-count"></span>
+
+                
+                    <label class="clear-all" id="clear-container" style="display: none;"> 
+                        <input type="checkbox" id="clear-all-checkbox">Clear
                     </label>
+                    
                 </div>
                 <hr class="divider">
                 <div id="inbox-list"></div>

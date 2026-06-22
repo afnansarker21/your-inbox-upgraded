@@ -1,19 +1,15 @@
 {
   "name": "your-inbox",
   "version": "1.0.0",
-  "description": "Using: Visual Studio Code, HTML, CSS, JavaScript, Vercel, Supabase",
-  "main": "backend/server.js",
+  "description": "Inbox app",
+  "main": "server.js",
   "scripts": {
-    "start": "node backend/server.js"
+    "start": "node server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "body-parser": "^2.2.2",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "pg": "^8.22.0"
+    "sqlite3": "^6.0.1"
   }
 }

@@ -1,6 +1,6 @@
 # your-inbox-upgraded Explained
 
-**Important:** Originally, this has been an repository under 'your-inbox' (now deleted) due to the free tier trial expiration. This project has been originally started 02/04/2026 - 15/04/2026. The following was previously hosted by Vercel (as the frontend) and Render (as being part of the backend) wih a link that can be viewed locally. The backend now has been been moved offline, so the project now runs locally using SQLite for persistence instead of a cloud database.
+**Important:** Originally, this has been an repository under 'your-inbox' (now deleted) due to the free tier trial expiration. This project has been originally started 02/04/2026 - 15/04/2026. The following was previously hosted by Vercel (as the frontend) and Render (as being part of the backend) wih a link that can be viewed locally. The backend now has been been moved offline, but the project is fully runnable locally with Node.js and SQLite 👍.
 
 Original planning [view here](https://docs.google.com/presentation/d/15ksF_2PTSywoEOhdTFEGVXB-Q3EdV7P9_DGxWM1xduc/edit?usp=sharing) - created 31/03/2026.
 

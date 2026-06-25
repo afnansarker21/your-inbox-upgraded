@@ -99,17 +99,20 @@ document.addEventListener("click", (e) => {
 function checkGameState() {
     const status = document.getElementById("game-status");
 
-    // ❌ lose condition
     if (safeDeleteCount >= 3) {
         if (status) status.textContent = "You have: Failed";
         gameOver = true;
         return;
     }
 
-    // 🧠 win condition: all scams removed
     if (scamDeletedCount === totalScams) {
-        if (status) status.textContent = "You have: Passed";
+        if (status) status.textContent = "You have: Passed. Well done!!";
         gameOver = true;
+        return;
+    }
+
+    if (safeDeleteCount === 2) {
+        if (status) status.textContent = "If 1 more safe email is deleted, you will fail.";
     }
 }
 

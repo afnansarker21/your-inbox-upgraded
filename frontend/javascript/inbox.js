@@ -82,7 +82,7 @@ document.addEventListener("click", (e) => {
 
         if (warningEl) {
             warningEl.textContent =
-                `You deleted an important email (${safeDeleteCount})`;
+                `You deleted a legitimate email (${safeDeleteCount})`;
         }
     }
 

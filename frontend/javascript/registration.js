@@ -18,6 +18,13 @@ form.addEventListener("submit", async function(event) {
         return;
     }
 
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,10}$/;
+
+    if (!passwordRegex.test(password)) {
+    errorMessage.textContent = "Password must be 8-10 characters and include at least 1 letter and 1 number.";
+    return;
+}
+
     if (password !== confirm_password) {
         errorMessage.textContent = "Passwords do not match";
         return;
